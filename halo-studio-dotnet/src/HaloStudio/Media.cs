@@ -58,7 +58,7 @@ public sealed class MediaMonitor : IDisposable
             }
             string provider = netEase ? "Windows 媒体会话" : app.Contains("applemusic", StringComparison.OrdinalIgnoreCase) ? "Apple Music" : app.Contains("itunes", StringComparison.OrdinalIgnoreCase) ? "iTunes" : "Windows 媒体会话";
             var track = new Track(title, artist, album, duration, duration > 0 ? Math.Min(position, duration) : position, playing, app, provider);
-            return netEase ? MergeSession(track, local) : track;
+            return ResolveTrack(track, local);
         }
         catch { return local ?? new(); }
     }
@@ -84,6 +84,12 @@ public sealed class MediaMonitor : IDisposable
             catch (Exception e) { list.Add(new { app = session.SourceAppUserModelId, error = e.GetType().Name + ": " + e.Message }); }
         }
         return list.ToArray();
+    }
+    internal static Track ResolveTrack(Track session, Track? local)
+    {
+        if (IsNetEase(session.App)) return MergeSession(session, local);
+        // A paused Apple Music session can remain current when NetEase has no SMTC session.
+        return !session.Playing && local is { Playing: true } ? local : session;
     }
     internal static Track MergeSession(Track session, Track? local)
     {
@@ -139,11 +145,14 @@ public sealed class NetEaseNative : IDisposable
     {
         (1787745734, 40951808) => (35641104, "3.1.39"),
         (1791636812, 41054208) => (35736240, "3.1.41"),
+        // 3.1.45 exposes a verified clock. No current-sentence pointer is needed.
+        (1796364843, 40976384) => (0, "3.1.45"),
         _ => (0, "未适配的模块版本")
     };
     public static (long Position, long Duration) TimelineProfile(uint stamp, uint size) => (stamp, size) switch
     {
         (1791636812, 41054208) => (0x21A74D8, 0x2214778),
+        (1796364843, 40976384) => (0x2196268, 0x2203398),
         _ => (0, 0)
     };
     public static bool ValidTimeline(double position, double duration) => double.IsFinite(position) && double.IsFinite(duration) && duration is > 0 and < 86400 && position >= 0 && position <= duration + .5;
@@ -169,7 +178,7 @@ public sealed class NetEaseNative : IDisposable
                             if (!head.AsSpan(0, 4).SequenceEqual(new byte[] { 80, 69, 0, 0 })) continue;
                             (lyricRva, version) = Profile(BinaryPrimitives.ReadUInt32LittleEndian(head.AsSpan(8)), BinaryPrimitives.ReadUInt32LittleEndian(head.AsSpan(80)));
                             (positionRva, durationRva) = TimelineProfile(BinaryPrimitives.ReadUInt32LittleEndian(head.AsSpan(8)), BinaryPrimitives.ReadUInt32LittleEndian(head.AsSpan(80)));
-                            if (lyricRva == 0) continue;
+                            if (lyricRva == 0 && positionRva == 0) continue;
                             handle = Native.OpenProcess(0x1010, false, process.Id); if (handle != IntPtr.Zero) { pid = process.Id; baseAddress = module.BaseAddress.ToInt64(); }
                             else version += " · 读取权限不足";
                             break;
@@ -190,6 +199,7 @@ public sealed class NetEaseNative : IDisposable
                 if (ValidTimeline(position, duration)) return track with { Position = Math.Min(position, duration), Duration = duration, NativeTimeline = true, Provider = "网易云本地进度 · " + version };
             }
         }
+        if (lyricRva == 0) return track;
         long root = Ptr(baseAddress + lyricRva), second = root == 0 ? 0 : Ptr(root + 0x120), final = second == 0 ? 0 : Ptr(second + 8); byte[] raw = final == 0 ? [] : Read(final, 200); int end = raw.Length & ~1;
         for (int i = 0; i + 1 < raw.Length; i += 2) if (raw[i] == 0 && raw[i + 1] == 0) { end = i; break; }
         string line = Encoding.Unicode.GetString(raw, 0, end); line = string.Join(" ", line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Replace("\uFEFF", "").Replace("\u200B", ""); if (line.Length > 100 || line.Any(char.IsControl)) line = "";

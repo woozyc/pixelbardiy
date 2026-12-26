@@ -8,7 +8,7 @@
 
 HaloStudio 可以让 Edifier Halo PixelBar 显示网易云音乐 / Apple Music 歌词、电脑状态和自定义的像素画面。
 
-> 2.8.0 新增 Apple Music 歌词支持、更多监控与时钟主题，并重新整理主题与配色设置。已安装并验证当前 MCU 固件的设备无需重刷。
+> 2.8.1 修复网易云音乐 Windows 版 3.1.45.205680 播放时不显示歌词的问题。已安装并验证当前 MCU 固件的设备无需重刷。
 
 ## 主要功能
 
@@ -40,9 +40,9 @@ HaloStudio 可以让 Edifier Halo PixelBar 显示网易云音乐 / Apple Music �
 
 ### 1. 下载文件
 
-- [下载 HaloStudio C# 2.8.0（Windows x64）](https://github.com/woozyc/pixelbardiy/releases/download/v2.8.0/HaloStudio-CSharp-2.8.0-win64.zip)：日常使用的软件，已包含 .NET 运行环境。
+- [下载 HaloStudio C# 2.8.1（Windows x64）](https://github.com/woozyc/pixelbardiy/releases/download/v2.8.1/HaloStudio-CSharp-2.8.1-win64.zip)：日常使用的软件，已包含 .NET 运行环境。
 - [下载 MCU 固件与工程工具包 2.6.0](packages/HaloPixelBar-MCU-2.6.0.zip)：用于满足下述前提的固件更新和验证。
-- [v2.8.0 发布页](https://github.com/woozyc/pixelbardiy/releases/tag/v2.8.0) · [电脑端校验值](https://github.com/woozyc/pixelbardiy/releases/download/v2.8.0/SHA256SUMS.txt) · [固件包校验值](packages/HaloPixelBar-MCU-2.6.0.zip.sha256)。可用 PowerShell 的 `Get-FileHash 文件路径 -Algorithm SHA256` 对照。
+- [v2.8.1 发布页](https://github.com/woozyc/pixelbardiy/releases/tag/v2.8.1) · [电脑端校验值](https://github.com/woozyc/pixelbardiy/releases/download/v2.8.1/SHA256SUMS.txt) · [固件包校验值](packages/HaloPixelBar-MCU-2.6.0.zip.sha256)。可用 PowerShell 的 `Get-FileHash 文件路径 -Algorithm SHA256` 对照。
 
 ### 2. 确认固件与刷机前提
 
@@ -123,7 +123,7 @@ HaloStudio 可以让 Edifier Halo PixelBar 显示网易云音乐 / Apple Music �
 | 项目 | 实际测试版本 / 前提 |
 | --- | --- |
 | Windows | **Windows 11 专业版，64 位，26H2，OS Build 26300.9457**；这是本机测试环境，不代表所有 Windows 版本已验证 |
-| 网易云音乐 | **Windows 桌面版 3.1.41.205564**；独立播放进度只对已核对模块指纹启用，更新播放器后可能需要重新适配 |
+| 网易云音乐 | **Windows 桌面版 3.1.45.205680、3.1.41.205564**；独立播放进度只对已核对模块指纹启用，更新播放器后可能需要重新适配 |
 | 音响 | **花再 Halo PixelBar 2025 款常规版，USB 一线通**，2026-04-22 购入；非强化版、非 2026 款独立电源型号。官方说明书参考型号 EDF286015（本机铭牌未核对）；USB `VID 2D99 / PID A106`、`MI04`、主控报告 `1.3.7`；还需核对硬件及显示 MCU 镜像，不能只凭产品名判断兼容 |
 | 日常运行 | Windows x64 应用包已含 **.NET 10** 运行时；无需 Python、.NET SDK 或 TrafficMonitor。USB HID 使用系统驱动；需自己的、实屏验证过的 MCU 安装记录 |
 | 在线歌词 | 需能访问歌词接口；网易云歌曲 ID 与歌词版本应匹配。不要求开启桌面歌词。离线仅使用缓存或导入的 LRC，部分歌曲没有逐字数据 |
@@ -132,12 +132,12 @@ HaloStudio 可以让 Edifier Halo PixelBar 显示网易云音乐 / Apple Music �
 | C# 源码编译 | Windows x64 + **.NET 10 SDK**（本机构建 10.0.401）；首次还原需网络。目标 API 版本为 Windows 10.0.19041，不能据此宣称旧系统已完整测试 |
 | 固件工程工具 | **Python 3.12 x64**、`legacy-python/requirements-dev.txt` 固定依赖（含 Unicorn 2.1.3、Keystone 0.9.2、Capstone 5.0.9、hidapi、PySide6、psutil）；另需自己的原厂包、镜像和备份记录，详见[完整命令流程](docs/FIRMWARE_USAGE.md) |
 
-应用包为 **2.8.0**，固件工具包仍为 **2.6.0** 发布资料；显示 MCU BIN 与 2.5.1 相同，已安装并验证相同 SHA 的设备**无需重新刷写**。本次地平线遥测只需更新电脑端。2026-10-29，使用者在真实地平线 6 游戏中确认自动进入遥测、退出遥测和显示动画均正常；游戏的具体构建号未记录。
+应用包为 **2.8.1**，固件工具包仍为 **2.6.0** 发布资料；显示 MCU BIN 与 2.5.1 相同，已安装并验证相同 SHA 的设备**无需重新刷写**。本次歌词修复只需更新电脑端。2026-10-29，使用者在真实地平线 6 游戏中确认自动进入遥测、退出遥测和显示动画均正常；游戏的具体构建号未记录。
 
 ## 源码与验证
 
 ```text
-halo-studio-dotnet/   C# 2.8.0 客户端、外部主题/色表、15 套遥测仪表、MCU 扩展源码与报告
+halo-studio-dotnet/   C# 2.8.1 客户端、外部主题/色表、15 套遥测仪表、MCU 扩展源码与报告
 legacy-python/       Python 旧版、依赖、测试与固件实验基线
 docs/                MCU 动画、USB 协议与显示链路的实现原理
 firmware/            当前与历史显示 MCU 镜像、校验值

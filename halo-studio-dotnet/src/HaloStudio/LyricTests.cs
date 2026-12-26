@@ -69,6 +69,26 @@ static class LyricTests
         assert(new LyricPlayback().Select(background with { Position = 2 }, lines, s, 0)?.Text == "第一句", "Backward seek follows true playback clock without lyric window");
         assert(new LyricPlayback().Select(background with { Playing = false }, lines, s, 0) == null, "Native timeline respects paused state");
         assert(NetEaseNative.TimelineProfile(1791636812, 41054208) == (0x21A74D8, 0x2214778) && NetEaseNative.TimelineProfile(0, 41054208) == (0, 0), "Native progress offsets require exact verified PE fingerprint");
+        assert(NetEaseNative.Profile(1796364843, 40976384) == (0, "3.1.45") &&
+            NetEaseNative.TimelineProfile(1796364843, 40976384) == (0x2196268, 0x2203398),
+            "3.1.45 has a playback clock without a native sentence pointer");
+        assert(NetEaseNative.TimelineProfile(1796364844, 40976384) == (0, 0) &&
+            NetEaseNative.TimelineProfile(1796364843, 40976385) == (0, 0),
+            "A different 3.1.45 module cannot reuse the verified clock");
+        var clockOnly = nativeTrack with { Provider = "网易云本地进度 · 3.1.45", Position = 2 };
+        var sync = new LyricPlayback();
+        LyricCue? Current(Track t) => sync.Select(t, lines, s, 0, LyricsStore.CanUseTimeline(t, "网易云当前版本 · 缓存"));
+        assert(Current(MediaMonitor.ResolveTrack(smtcTrack, clockOnly))?.Text == "第一句" &&
+            Current(MediaMonitor.ResolveTrack(smtcTrack, clockOnly with { Position = 6 }))?.Text == "第二句",
+            "Clock-only NetEase advances cached lyrics despite a zero SMTC timeline");
+        assert(Current(MediaMonitor.ResolveTrack(smtcTrack with { Playing = false }, clockOnly)) == null &&
+            Current(clockOnly with { Position = 1 })?.Text == "第一句", "Pause clears the cue and seek selects the new line");
+        assert(Current(clockOnly with { NativeTimeline = false, Position = 0 }) == null,
+            "Library duration alone cannot start a lyric clock");
+        var apple = new Track("Apple song", App: "AppleMusic.exe", Provider: "Apple Music");
+        assert(MediaMonitor.ResolveTrack(apple, clockOnly) == clockOnly &&
+            MediaMonitor.ResolveTrack(apple with { Playing = true }, clockOnly).App == apple.App,
+            "Paused Apple Music does not hide NetEase without SMTC, active Apple Music retains priority");
         assert(NetEaseNative.ValidTimeline(0, 240) && NetEaseNative.ValidTimeline(239.9, 240) && !NetEaseNative.ValidTimeline(double.NaN, 240) && !NetEaseNative.ValidTimeline(2, 0) && !NetEaseNative.ValidTimeline(500, 240) && !NetEaseNative.ValidTimeline(-1, 240), "Invalid or unavailable native playback clocks are rejected");
         assert(NetEaseNative.IsSongCaption("Song - Artist") && !NetEaseNative.IsSongCaption("MediaPlayer SMTC window - {GUID}") && !NetEaseNative.IsSongCaption("网易云音乐"), "Hidden SMTC helper window cannot replace song title after minimizing");
         List<LyricLine> gapped = [new(0, "上一句"), new(4, ""), new(5, "下一句")];

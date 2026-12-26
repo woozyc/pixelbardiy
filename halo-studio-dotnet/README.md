@@ -1,4 +1,4 @@
-# HaloStudio C# 2.8.0
+# HaloStudio C# 2.8.1
 
 > [!WARNING]
 > **非官方实验项目 · 设备损坏与变砖风险**
@@ -6,9 +6,9 @@
 
 Halo PixelBar 的独立 Windows 客户端，采用 C# / .NET 10 / WinForms 重写。图形时钟、系统监控、网易云 / Apple Music 歌词及氛围灯直接通过 Windows API 和 USB HID 工作，无需 Python。原 Python 界面与功能保留，仅补充新固件兼容识别。
 
-> 2.8.0 新增 Apple Music 歌词支持、更多监控与时钟主题，并重新整理主题与配色设置。已安装并验证当前 MCU 固件的设备无需重刷。
+> 2.8.1 修复网易云音乐 Windows 版 3.1.45.205680 播放时不显示歌词的问题。已安装并验证当前 MCU 固件的设备无需重刷。
 
-## 主题、配色与音乐设置
+## 2.8.0 主题、配色与音乐设置
 
 - 「监控主题」与「时钟主题」各默认显示 3 个，箭头展开其余。监控组的前三个为离子仪表、雷达终端、琥珀音响；按主题文件的监控能力自动归类，新加入的主题同样适用。
 - 选监控主题会开启系统监控，选纯时钟主题会切回时钟。「显示内容 → 空闲时显示」可将监控主题切回时钟；原有设置在升级时保留。折叠不改变当前选择。
@@ -47,7 +47,7 @@ Halo PixelBar 的独立 Windows 客户端，采用 C# / .NET 10 / WinForms 重�
 测试环境：Windows 11 专业版 x64，26H2 / **26300.9457**；网易云 **3.1.41.205564**；构建 SDK **.NET 10.0.401**。应用包自带 .NET 10，无需 Python、SDK 或 TrafficMonitor；在线取词需网络，温度驱动可能需 UAC，GPU 指标需 NVML。CPU 独立温度通道面向 AMD 17h/19h/1Ah，其余传感器取决于驱动支持。源码目标 API 10.0.19041 不表示所有旧版 Windows 已验证。固件工程才需要 Python 3.12 和固定工具依赖，详见 [固件命令流程](docs/FIRMWARE_USAGE.md)。
 ## 使用
 
-从 [v2.8.0 Release](https://github.com/woozyc/pixelbardiy/releases/tag/v2.8.0) 下载 Windows x64 ZIP 并完整解压，运行 `HaloStudioNet/HaloStudioNet.exe`。源码构建后的入口为 `dist/HaloStudioNet/HaloStudioNet.exe`。安装包随附 .NET 运行时，不需要另外安装 .NET。
+从 [v2.8.1 Release](https://github.com/woozyc/pixelbardiy/releases/tag/v2.8.1) 下载 Windows x64 ZIP 并完整解压，运行 `HaloStudioNet/HaloStudioNet.exe`。源码构建后的入口为 `dist/HaloStudioNet/HaloStudioNet.exe`。安装包随附 .NET 运行时，不需要另外安装 .NET。
 
 测试设备是 **花再 Halo PixelBar 2025 款常规版，USB 一线通**，2026-04-22 购入；不是强化版或 2026 款独立电源适配器型号。官方 2025 年说明书列出的参考型号为 EDF286015，本机铭牌编号未单独核对。
 
@@ -116,7 +116,7 @@ Halo PixelBar 的独立 Windows 客户端，采用 C# / .NET 10 / WinForms 重�
 - 256×32 全屏点阵：六套外部主题、时钟、八指标紧凑两行、双卡片、仪表、负载条、历史曲线。
 - HPL2 RAM 直绘：按帧选择 raw/RLE/XOR-RLE；基于最后已确认帧做差分，定期独立关键帧。
 - MCU 本地向上推入、横向揭幕。全屏动画固件支持完整 256×32 画面，所有边缘、图形、文字一起移动；日常显示只写 RAM，不上传图片资源或擦写 Flash。
-- 网易云：Windows 媒体会话；对本机已验证的 3.1.39 / 3.1.41 模块，按精确 PE 指纹只读当前歌词。未知模块不套用地址、不扫描整个进程、不注入代码、不读取账户凭据。
+- 网易云：Windows 媒体会话；匹配已验证的模块后，3.1.41 和 3.1.45 可只读获取播放进度，3.1.39 和 3.1.41 支持读取当前句。详见[歌词同步说明](docs/LYRICS.md)。未知模块不套用地址、不扫描整个进程、不注入代码、不读取账户凭据。
 - 本地 LRC 导入、缓存、网易云/LRCLIB 在线匹配；播放器没有时间轴时不会将 0 当作播放进度。
 - 音乐律动读取网易云输出会话的真实瞬时峰值，使用 4 秒动态范围适配和攻放包络；不使用音量滑块模拟强弱，不录音。
 - Windows CPU、物理内存、网络、磁盘、报告频率；NVIDIA NVML 温度/负载/功耗/风扇。硬件不提供的值显示 `--`。
